@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Daybook: a daily planner laid out the way you think</title>
+  <meta name="description" content="Build your own daily page from tasks, time blocks, notes and habits. Unfinished tasks move to today on their own. Private and offline.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#2B2D42">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <img src="logo.svg" alt="Daybook" class="logo" width="143" height="48">
+    <nav class="tabs" aria-label="Screens">
+      <button type="button" class="tab" data-view="today" aria-current="page">Day</button>
+      <button type="button" class="tab" data-view="week">Week</button>
+      <button type="button" class="tab" data-view="review">Review</button>
+      <button type="button" class="tab" data-view="design">Design</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-today" class="view" aria-labelledby="day-title">
+      <div class="day-bar">
+        <button type="button" class="icon-btn" id="day-prev" aria-label="Previous day">‹</button>
+        <div class="day-head">
+          <h1 id="day-title">Today</h1>
+          <p id="day-date" class="date"></p>
+        </div>
+        <button type="button" class="icon-btn" id="day-next" aria-label="Next day">›</button>
+        <div class="day-tools">
+          <button type="button" class="btn ghost small" id="go-today" hidden>Back to today</button>
+          <label class="sr" for="pick-day">Go to a date</label>
+          <input type="date" id="pick-day">
+          <button type="button" class="btn ghost small" id="print">Print this page</button>
+        </div>
+      </div>
+      <p id="carry-note" class="carry" role="status" hidden></p>
+      <div id="page" class="page"></div>
+    </section>
+
+    <section id="view-week" class="view" aria-labelledby="week-title" hidden>
+      <div class="day-bar">
+        <button type="button" class="icon-btn" id="week-prev" aria-label="Previous week">‹</button>
+        <div class="day-head">
+          <h1 id="week-title">This week</h1>
+          <p id="week-date" class="date"></p>
+        </div>
+        <button type="button" class="icon-btn" id="week-next" aria-label="Next week">›</button>
+      </div>
+      <div id="week-grid" class="week-grid"></div>
+    </section>
+
+    <section id="view-review" class="view" aria-labelledby="review-title" hidden>
+      <div class="day-bar">
+        <button type="button" class="icon-btn" id="review-prev" aria-label="Previous week">‹</button>
+        <div class="day-head">
+          <h1 id="review-title">This week so far</h1>
+          <p id="review-date" class="date"></p>
+        </div>
+        <button type="button" class="icon-btn" id="review-next" aria-label="Next week">›</button>
+      </div>
+      <div id="review-body"></div>
+    </section>
+
+    <section id="view-design" class="view" aria-labelledby="design-title" hidden>
+      <h1 id="design-title">Design your page</h1>
+      <p class="sub">Choose the blocks you want on each day and where they go. Your days keep everything you wrote, even if you take a block off the page.</p>
+
+      <div class="design">
+        <div class="design-controls">
+          <div class="card">
+            <h2>Start from a layout</h2>
+            <div class="presets" id="presets"></div>
+          </div>
+          <div class="card">
+            <h2>Columns</h2>
+            <div class="seg" role="group" aria-label="Columns">
+              <button type="button" class="seg-btn" data-cols="1">One column</button>
+              <button type="button" class="seg-btn" data-cols="2">Two columns</button>
+            </div>
+            <div class="cols-edit" id="cols-edit"></div>
+            <div id="add-blocks-wrap">
+              <h3>Add a block</h3>
+              <div class="add-blocks" id="add-blocks"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Habits</h2>
+            <p class="sub">Shown in the Habits block. Keep the list short.</p>
+            <ul class="habit-list" id="habit-list"></ul>
+            <form id="habit-form" class="inline-form" autocomplete="off">
+              <label class="sr" for="habit-name">New habit</label>
+              <input id="habit-name" maxlength="60" placeholder="Drink water">
+              <button type="submit" class="btn small">Add</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Settings</h2>
+            <label class="field">The schedule runs from
+              <span class="row"><select id="day-start"></select> to <select id="day-end"></select></span>
+            </label>
+            <label class="field">Show times as
+              <select id="clock"><option value="24">24-hour (14:30)</option><option value="12">12-hour (2:30 pm)</option></select>
+            </label>
+            <label class="field">Weeks start on
+              <select id="week-start"><option value="0">Monday</option><option value="6">Sunday</option></select>
+            </label>
+            <label class="check-row"><input type="checkbox" id="carry"> Move unfinished tasks to today</label>
+          </div>
+
+          <div class="card">
+            <h2>Your data</h2>
+            <p class="sub">Everything stays in this browser. Nothing is sent anywhere. Save a backup now and then, and use it to move your planner to another device.</p>
+            <div class="row">
+              <button type="button" class="btn ghost small" id="backup">Save a backup</button>
+              <button type="button" class="btn ghost small" id="restore">Restore a backup</button>
+              <input type="file" id="restore-file" accept=".json,application/json" hidden>
+              <button type="button" class="btn ghost small danger" id="wipe">Delete everything</button>
+            </div>
+            <p id="data-msg" class="note" role="status"></p>
+          </div>
+        </div>
+
+        <div class="design-preview">
+          <h2>Preview</h2>
+          <div id="preview" class="page preview" aria-label="Preview of your page"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Daybook is free and open source. <a href="https://github.com/amancollective/daybook">Code and help</a> · Made by <a href="https://amandudeja.com">Aman Dudeja</a></p>
+  </footer>
+</body>
+</html>

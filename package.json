@@ -1,0 +1,32 @@
+{
+  "name": "daybook",
+  "version": "1.0.0",
+  "description": "A daily planner laid out the way you think. Build your own daily page from tasks, time blocks, notes and habits. Private and offline.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "author": "Aman Dudeja (https://amandudeja.com)",
+  "homepage": "https://github.com/amancollective/daybook",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amancollective/daybook.git"
+  },
+  "bugs": {
+    "url": "https://github.com/amancollective/daybook/issues"
+  },
+  "keywords": [
+    "planner",
+    "daily-planner",
+    "todo",
+    "time-blocking",
+    "productivity",
+    "privacy"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test"
+  }
+}
