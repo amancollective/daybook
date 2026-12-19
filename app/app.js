@@ -5,6 +5,9 @@ import * as P from './lib/planner.js';
 import * as L from './lib/layout.js';
 import { load, save, emptyState, toBackup, fromBackup } from './lib/store.js';
 
+// Like replaceChildren, but skips null and false, which replaceChildren would show as text.
+const fillIn = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false));
+
 const $ = (id) => document.getElementById(id);
 const HOUR_PX = 52;
 
@@ -87,7 +90,7 @@ function drawPage(box, key, preview) {
   const l = state.layout;
   box.classList.toggle('two', l.columns === 2);
   const col = (ids) => el('div', { class: 'col' }, ids.map((b) => drawBlock(b, key, preview)));
-  box.replaceChildren(col(l.left), l.columns === 2 ? col(l.right) : null);
+  fillIn(box, col(l.left), l.columns === 2 ? col(l.right) : null);
   if (preview) box.setAttribute('inert', '');
 }
 
@@ -243,7 +246,7 @@ function renderWeek() {
   const start = startOfWeek(addDays(now, 7 * weekOffset), ws());
   $('week-title').textContent = weekOffset === 0 ? 'This week' : weekOffset === 1 ? 'Next week' : weekOffset === -1 ? 'Last week' : `Week of ${shortDate(start)}`;
   $('week-date').textContent = `${shortDate(start)} to ${shortDate(addDays(start, 6))}`;
-  $('week-grid').replaceChildren(...Array.from({ length: 7 }, (_, i) => {
+  fillIn($('week-grid'), ...Array.from({ length: 7 }, (_, i) => {
     const k = addDays(start, i);
     const d = dayOf(k);
     const tasks = d.tasks.filter((t) => !t.moved);
@@ -268,7 +271,7 @@ function renderReview() {
   $('review-next').disabled = reviewOffset === 0;
   const r = P.review(state.days, start, end < now ? end : now, state.habits);
   const stat = (n, what) => el('div', { class: 'stat' }, el('b', { text: String(n) }), el('span', { text: what }));
-  $('review-body').replaceChildren(
+  fillIn($('review-body'), 
     el('p', { class: 'review-msg', text: r.message }),
     el('div', { class: 'stats' },
       stat(r.done, 'tasks done'),
@@ -292,7 +295,7 @@ function renderReview() {
 
 function renderDesign() {
   const l = state.layout;
-  $('presets').replaceChildren(...Object.entries(L.PRESETS).map(([id, p]) => el('button', { type: 'button', class: 'btn ghost small', text: p.name,
+  fillIn($('presets'), ...Object.entries(L.PRESETS).map(([id, p]) => el('button', { type: 'button', class: 'btn ghost small', text: p.name,
     'aria-pressed': String(JSON.stringify(L.validLayout(p.layout)) === JSON.stringify(l)),
     onclick: () => { state = { ...state, layout: L.validLayout(p.layout) }; commit(); } })));
   for (const b of document.querySelectorAll('.seg-btn')) b.setAttribute('aria-pressed', String(Number(b.dataset.cols) === l.columns));
@@ -307,14 +310,14 @@ function renderDesign() {
         el('button', { type: 'button', class: 'mini', text: '↓', 'aria-label': `Move ${L.BLOCKS[b].name} down`, disabled: i === l[side].length - 1, onclick: () => setLayout(L.moveBlock(l, b, 1)) }),
         l.columns === 2 ? el('button', { type: 'button', class: 'mini', text: side === 'left' ? '→' : '←', 'aria-label': `Move ${L.BLOCKS[b].name} to the ${side === 'left' ? 'right' : 'left'} column`, onclick: () => setLayout(L.switchSide(l, b)) }) : null,
         el('button', { type: 'button', class: 'mini', text: '×', 'aria-label': `Take ${L.BLOCKS[b].name} off the page`, disabled: L.used(l).length === 1, onclick: () => setLayout(L.removeBlock(l, b)) }))))));
-  $('cols-edit').replaceChildren(column('left', l.columns === 2 ? 'Left' : 'Blocks'), l.columns === 2 ? column('right', 'Right') : null);
+  fillIn($('cols-edit'), column('left', l.columns === 2 ? 'Left' : 'Blocks'), l.columns === 2 ? column('right', 'Right') : null);
   const spare = L.unused(l);
   $('add-blocks-wrap').hidden = !spare.length;
-  $('add-blocks').replaceChildren(...spare.map((b) => el('button', { type: 'button', class: 'add-chip', title: L.BLOCKS[b].about,
+  fillIn($('add-blocks'), ...spare.map((b) => el('button', { type: 'button', class: 'add-chip', title: L.BLOCKS[b].about,
     onclick: () => setLayout(L.addBlock(l, b, l.left.length <= l.right.length ? 'left' : 'right')) },
     el('b', { text: `+ ${L.BLOCKS[b].name}` }), el('span', { text: L.BLOCKS[b].about }))));
 
-  $('habit-list').replaceChildren(...state.habits.map((h, i) => el('li', {},
+  fillIn($('habit-list'), ...state.habits.map((h, i) => el('li', {},
     el('span', { text: h.name }),
     el('span', { class: 'bactions' },
       el('button', { type: 'button', class: 'mini', text: '↑', 'aria-label': `Move ${h.name} up`, disabled: i === 0, onclick: () => moveHabit(i, -1) }),
